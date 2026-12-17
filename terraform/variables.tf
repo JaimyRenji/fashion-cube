@@ -16,12 +16,4 @@ variable "instance_name" {
   default     = "fashion-cube-server"
 }
 
-variable "ami_id" {
-  description = "Ubuntu AMI ID"
-  type        = string
-}
 
-variable "my_ip" {
-  description = "Your public IP address with CIDR notation"
-  type        = string
-}
