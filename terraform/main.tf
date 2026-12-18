@@ -1,5 +1,12 @@
 
 # Get default VPC
+backend "s3" {
+    bucket       = "fashion-cube-terraform-state-406194433052"
+    key          = "fashion-cube/terraform.tfstate"
+    region       = "ap-south-1"
+    encrypt      = true
+    use_lockfile = true
+}
 
 data "aws_vpc" "default" {
   default = true
