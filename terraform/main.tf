@@ -125,4 +125,3 @@ resource "aws_instance" "fashion_ec2" {
     Name = "fashion-cube-ec2"
   }
 }
-```
