@@ -1,3 +1,4 @@
+```hcl
 # Get default VPC
 
 data "aws_vpc" "default" {
@@ -53,6 +54,9 @@ resource "aws_security_group" "fashion_sg" {
     Name = "fashion-cube-sg"
   }
 }
+
+# Get Ubuntu 24.04 AMI
+
 data "aws_ami" "ubuntu" {
   most_recent = true
   owners      = ["099720109477"]
@@ -66,10 +70,59 @@ data "aws_ami" "ubuntu" {
     name   = "virtualization-type"
     values = ["hvm"]
   }
+
+  filter {
+    name   = "architecture"
+    values = ["x86_64"]
+  }
 }
+
 # Create EC2 Instance
 
 resource "aws_instance" "fashion_ec2" {
+
   ami           = data.aws_ami.ubuntu.id
   instance_type = "t3.small"
+
+  subnet_id              = data.aws_subnet.default.id
+  vpc_security_group_ids = [aws_security_group.fashion_sg.id]
+
+  iam_instance_profile = "ec2ecrrole"
+
+  user_data = <<-EOF
+    #!/bin/bash
+    set -eux
+
+    apt-get update -y
+
+    # Install Docker
+    apt-get install -y docker.io docker-compose-v2
+
+    systemctl enable docker
+    systemctl start docker
+
+    # Install AWS CLI v2
+    apt-get install -y curl unzip
+
+    curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" \
+      -o "/tmp/awscliv2.zip"
+
+    unzip /tmp/awscliv2.zip -d /tmp
+    /tmp/aws/install
+
+    # Install SSM Agent
+    snap install amazon-ssm-agent --classic
+    snap start amazon-ssm-agent
+
+  EOF
+
+  root_block_device {
+    volume_size = 20
+    volume_type = "gp3"
+  }
+
+  tags = {
+    Name = "fashion-cube-ec2"
+  }
 }
+```
